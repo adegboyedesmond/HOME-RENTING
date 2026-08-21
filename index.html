@@ -1,0 +1,1770 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SASS Support Apartment</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.39.0/dist/umd/supabase.min.js"></script>
+    <script src="https://checkout.flutterwave.com/v3.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f0f4f8; color: #333; line-height: 1.6; }
+
+        /* Header */
+        .header { background: linear-gradient(135deg, #1a5fb4 0%, #3584e4 100%); color: white; padding: 15px 30px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 1000; box-shadow: 0 2px 10px rgba(0,0,0,0.2); flex-wrap: wrap; gap: 10px; }
+        .header h1 { font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+        .header h1 i { color: #ffd700; }
+        .nav-links { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+        .nav-links button { 
+    color: white; 
+    text-decoration: none; 
+    font-weight: 600; 
+    padding: 10px 22px; 
+    border-radius: 30px; 
+    transition: all 0.3s ease; 
+    cursor: pointer; 
+    border: 2px solid transparent; 
+    background: rgba(255,255,255,0.08); 
+    font-size: 0.95rem; 
+    font-family: inherit;
+    letter-spacing: 0.3px;
+    text-transform: uppercase;
+    font-size: 0.85rem;
+}
+.nav-links button:hover { 
+    background: rgba(255,255,255,0.2); 
+    border-color: rgba(255,255,255,0.3);
+    transform: translateY(-1px);
+}
+.nav-links button.active { 
+    background: #ffd700; 
+    color: #1a5fb4; 
+    border-color: #ffd700;
+    box-shadow: 0 4px 15px rgba(255,215,0,0.3);
+    font-weight: 700;
+}
+
+        /* Hero Section */
+        .hero { position: relative; min-height: 80vh; display: flex; align-items: center; justify-content: center; text-align: center; color: white; overflow: hidden; }
+        .hero-bg { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: url('https://images.unsplash.com/photo-1600596542815-ffad4c1539a9?w=1920') center/cover no-repeat; }
+        .hero-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(135deg, rgba(26,95,180,0.9) 0%, rgba(26,26,46,0.85) 100%); }
+        .hero-content { position: relative; z-index: 2; max-width: 800px; padding: 40px 20px; }
+        .hero h2 { font-size: 3rem; font-weight: 800; margin-bottom: 20px; }
+        .hero h2 span { color: #ffd700; }
+        .hero p { font-size: 1.2rem; opacity: 0.9; margin-bottom: 30px; }
+        .hero-buttons { display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; }
+
+        .btn { padding: 14px 32px; border: none; border-radius: 30px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.3s; text-decoration: none; display: inline-flex; align-items: center; gap: 8px; justify-content: center; }
+        .btn-primary { background: #ffd700; color: #1a5fb4; }
+        .btn-primary:hover { background: #ffcc00; transform: translateY(-2px); box-shadow: 0 5px 20px rgba(255,215,0,0.4); }
+        .btn-secondary { background: white; color: #1a5fb4; }
+        .btn-secondary:hover { background: #f0f0f0; transform: translateY(-2px); }
+        .btn-success { background: #2ec27e; color: white; }
+        .btn-success:hover { background: #26a269; }
+        .btn-danger { background: #e01b24; color: white; }
+        .btn-danger:hover { background: #c01c28; }
+        .btn-outline { background: transparent; color: white; border: 2px solid rgba(255,255,255,0.5); }
+        .btn-outline:hover { background: white; color: #1a5fb4; }
+        .btn-warning { background: #f59e0b; color: white; }
+        .btn-warning:hover { background: #d97706; }
+        .btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none !important; }
+
+        /* Sections */
+        .section { display: none; padding: 40px 20px; max-width: 1200px; margin: 0 auto; animation: fadeIn 0.5s; min-height: 60vh; }
+        .section.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+        .section-title { text-align: center; margin-bottom: 40px; }
+        .section-title h2 { font-size: 2rem; color: #1a5fb4; margin-bottom: 10px; }
+        .section-title p { color: #666; font-size: 1.1rem; }
+
+        /* Cards Grid */
+        .houses-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 25px; }
+        .house-card { background: white; border-radius: 16px; overflow: hidden; box-shadow: 0 4px 15px rgba(0,0,0,0.1); transition: all 0.3s; }
+        .house-card:hover { transform: translateY(-5px); box-shadow: 0 8px 25px rgba(0,0,0,0.15); }
+        .house-images { position: relative; height: 220px; overflow: hidden; background: #e0e0e0; }
+        .house-images img { width: 100%; height: 100%; object-fit: cover; position: absolute; top: 0; left: 0; transition: opacity 0.5s; opacity: 0; }
+        .house-images img.active { opacity: 1; }
+        .image-nav { position: absolute; bottom: 10px; right: 10px; display: flex; gap: 5px; z-index: 10; }
+        .image-nav button { width: 30px; height: 30px; border-radius: 50%; border: none; background: rgba(255,255,255,0.9); cursor: pointer; font-size: 12px; color: #1a5fb4; font-weight: 700; }
+        .house-info { padding: 20px; }
+        .house-info h3 { color: #1a5fb4; font-size: 1.2rem; margin-bottom: 8px; }
+        .house-info .price { font-size: 1.4rem; color: #2ec27e; font-weight: bold; margin-bottom: 10px; }
+        .house-info .details { display: flex; flex-direction: column; gap: 6px; color: #666; font-size: 0.9rem; }
+        .house-info .details span { display: flex; align-items: center; gap: 8px; }
+        .house-info .details i { color: #1a5fb4; width: 18px; text-align: center; }
+        .house-actions { padding: 0 20px 20px; display: flex; gap: 10px; }
+        .house-actions .btn { flex: 1; padding: 10px; font-size: 0.9rem; }
+
+        .no-houses { text-align: center; padding: 60px 20px; color: #888; grid-column: 1 / -1; }
+        .no-houses i { font-size: 4rem; color: #ddd; margin-bottom: 20px; display: block; }
+
+        /* Forms */
+        .form-container { max-width: 700px; margin: 0 auto; background: white; padding: 40px; border-radius: 16px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .form-group { margin-bottom: 25px; }
+        .form-group label { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-weight: 600; color: #444; }
+        .form-group input, .form-group textarea, .form-group select { width: 100%; padding: 14px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1rem; transition: border-color 0.3s; font-family: inherit; }
+        .form-group input:focus, .form-group textarea:focus, .form-group select:focus { outline: none; border-color: #3584e4; }
+        .form-group textarea { min-height: 100px; resize: vertical; }
+
+        .image-upload-group { display: grid; grid-template-columns: repeat(2, 1fr); gap: 15px; margin-bottom: 20px; }
+        .image-upload { border: 2px dashed #ccc; border-radius: 12px; padding: 30px 20px; text-align: center; transition: all 0.3s; position: relative; overflow: hidden; min-height: 150px; display: flex; flex-direction: column; align-items: center; justify-content: center; background: #fafafa; cursor: pointer; }
+        .image-upload:hover { border-color: #3584e4; background: #f0f5ff; }
+        .image-upload.has-image { border-color: #2ec27e; background: #f0fff4; padding: 10px; }
+        .image-upload input[type="file"] { position: absolute; top: 0; left: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; z-index: 2; }
+        .image-upload i { font-size: 2rem; color: #999; margin-bottom: 8px; }
+        .image-upload.has-image i { display: none; }
+        .image-upload p { font-size: 0.9rem; color: #666; margin: 0; pointer-events: none; }
+        .image-upload.has-image p { display: none; }
+        .image-upload .preview-img { width: 100%; height: 100%; object-fit: cover; border-radius: 8px; display: none; position: absolute; top: 0; left: 0; }
+        .image-upload.has-image .preview-img { display: block; }
+        .image-upload .remove-img { position: absolute; top: 5px; right: 5px; background: #e01b24; color: white; border: none; border-radius: 50%; width: 28px; height: 28px; cursor: pointer; font-size: 12px; z-index: 10; display: none; align-items: center; justify-content: center; }
+        .image-upload.has-image .remove-img { display: flex; }
+
+        .payment-box { background: linear-gradient(135deg, #f0f4ff 0%, #e8f0fe 100%); border: 2px solid #3584e4; border-radius: 12px; padding: 25px; margin: 25px 0; text-align: center; }
+        .payment-box h3 { color: #1a5fb4; margin-bottom: 10px; }
+        .payment-box .amount { font-size: 2.5rem; color: #2ec27e; font-weight: bold; }
+        .payment-box p { color: #666; margin-top: 10px; }
+
+        /* Admin Login */
+        .login-container { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #1a5fb4 0%, #1a1a2e 100%); padding: 20px; }
+        .login-box { background: white; padding: 50px; border-radius: 20px; box-shadow: 0 20px 60px rgba(0,0,0,0.3); max-width: 420px; width: 100%; text-align: center; }
+        .login-box .logo-icon { width: 70px; height: 70px; background: linear-gradient(135deg, #1a5fb4, #3584e4); border-radius: 20px; display: flex; align-items: center; justify-content: center; margin: 0 auto 25px; font-size: 2rem; color: white; }
+        .login-box h2 { color: #1a1a2e; margin-bottom: 10px; }
+        .login-box p { color: #888; margin-bottom: 30px; }
+        .login-box .form-group { text-align: left; }
+        .login-box .btn { width: 100%; margin-top: 10px; }
+
+        /* Admin Panel */
+        .admin-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; margin-bottom: 30px; }
+        .stat-card { background: white; padding: 25px; border-radius: 12px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); text-align: center; }
+        .stat-card i { font-size: 2.5rem; color: #1a5fb4; margin-bottom: 10px; }
+        .stat-card .number { font-size: 2rem; font-weight: bold; color: #333; }
+        .stat-card .label { color: #888; margin-top: 5px; }
+
+        .admin-tabs { display: flex; gap: 10px; margin-bottom: 25px; flex-wrap: wrap; }
+        .admin-tab { padding: 12px 24px; border: 2px solid #e0e0e0; background: white; border-radius: 12px; cursor: pointer; font-weight: 600; transition: all 0.3s; font-family: inherit; font-size: 0.95rem; color: #666; }
+        .admin-tab.active { background: #1a5fb4; color: white; border-color: #1a5fb4; }
+        .admin-tab:hover:not(.active) { border-color: #3584e4; color: #3584e4; }
+
+        .admin-section { display: none; }
+        .admin-section.active { display: block; }
+
+        .pending-house { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); display: flex; gap: 20px; align-items: flex-start; flex-wrap: wrap; }
+        .pending-house img { width: 100px; height: 80px; object-fit: cover; border-radius: 8px; flex-shrink: 0; }
+        .pending-house .info { flex: 1; min-width: 200px; }
+        .pending-house .info h4 { color: #1a5fb4; margin-bottom: 5px; }
+        .pending-house .info p { color: #666; font-size: 0.9rem; margin-bottom: 5px; }
+        .pending-house .actions { display: flex; gap: 10px; flex-direction: column; }
+        .pending-house .actions .btn { padding: 8px 16px; font-size: 0.85rem; }
+
+        .applications-list { background: white; border-radius: 12px; padding: 20px; margin-bottom: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.08); }
+        .applications-list h4 { color: #1a5fb4; margin-bottom: 10px; }
+        .applications-list p { color: #666; font-size: 0.9rem; margin-bottom: 5px; }
+
+        /* Modal */
+        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); z-index: 2000; justify-content: center; align-items: center; padding: 20px; overflow-y: auto; }
+        .modal-overlay.active { display: flex; }
+        .modal { background: white; border-radius: 20px; max-width: 500px; width: 100%; padding: 35px; position: relative; animation: slideUp 0.3s; margin: auto; }
+        .modal.wide { max-width: 800px; }
+        @keyframes slideUp { from { transform: translateY(50px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+        .modal-close { position: absolute; top: 15px; right: 15px; background: #f0f0f0; border: none; font-size: 1.2rem; cursor: pointer; color: #666; width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center; }
+        .modal-close:hover { background: #e01b24; color: white; }
+        .modal h3 { color: #1a5fb4; margin-bottom: 20px; font-size: 1.4rem; display: flex; align-items: center; gap: 10px; }
+
+        /* Toast */
+        .toast-container { position: fixed; top: 80px; right: 20px; z-index: 3000; display: flex; flex-direction: column; gap: 10px; }
+        .toast { background: white; padding: 16px 24px; border-radius: 12px; box-shadow: 0 10px 30px rgba(0,0,0,0.15); display: flex; align-items: center; gap: 12px; animation: slideInRight 0.3s; min-width: 300px; border-left: 4px solid; }
+        .toast.success { border-left-color: #2ec27e; }
+        .toast.error { border-left-color: #e01b24; }
+        .toast.info { border-left-color: #3584e4; }
+        @keyframes slideInRight { from { transform: translateX(100%); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+
+        /* Search Bar */
+        .search-bar { max-width: 600px; margin: 0 auto 30px; position: relative; }
+        .search-bar input { width: 100%; padding: 15px 50px 15px 20px; border: 2px solid #e0e0e0; border-radius: 50px; font-size: 1rem; transition: all 0.3s; }
+        .search-bar input:focus { outline: none; border-color: #3584e4; box-shadow: 0 0 0 4px rgba(26,95,180,0.1); }
+        .search-bar i { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: #999; }
+
+        /* Detail Images */
+        .detail-images { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; margin: 20px 0; }
+        .detail-images img { width: 100%; height: 150px; object-fit: cover; border-radius: 10px; cursor: pointer; }
+        .detail-images img:first-child { grid-column: span 2; height: 250px; }
+
+        /* Footer */
+        .footer { background: #1a1a2e; color: white; padding: 40px 20px; text-align: center; margin-top: 60px; }
+        .footer p { opacity: 0.8; }
+
+        /* Blur / Mask */
+        .blurred { filter: blur(5px); user-select: none; background: #e0e0e0; border-radius: 4px; padding: 2px 6px; display: inline-block; }
+        .unlock-prompt { background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%); border: 2px dashed #f59e0b; border-radius: 10px; padding: 15px; text-align: center; margin: 10px 0; }
+        .unlock-prompt p { color: #92400e; font-size: 0.9rem; margin-bottom: 10px; }
+
+        /* My Applications */
+        .app-card { background: white; border-radius: 16px; padding: 25px; margin-bottom: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); }
+        .app-card h3 { color: #1a5fb4; margin-bottom: 10px; }
+        .app-card .status-badge { display: inline-block; padding: 6px 14px; border-radius: 20px; font-size: 0.8rem; font-weight: 700; margin-bottom: 15px; }
+        .status-pending { background: #fff3cd; color: #856404; }
+        .status-approved { background: #d4edda; color: #155724; }
+        .status-rejected { background: #f8d7da; color: #721c24; }
+
+        /* Loading spinner overlay */
+        .loading-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(255,255,255,0.8); z-index: 2500; justify-content: center; align-items: center; flex-direction: column; }
+        .loading-overlay.active { display: flex; }
+        .spinner { width: 50px; height: 50px; border: 5px solid #e0e0e0; border-top-color: #1a5fb4; border-radius: 50%; animation: spin 1s linear infinite; }
+        .loading-overlay p { margin-top: 15px; color: #1a5fb4; font-weight: 600; }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .header { flex-direction: column; gap: 15px; padding: 15px; text-align: center; }
+            .hero h2 { font-size: 1.8rem; }
+            .form-container { padding: 20px; }
+            .image-upload-group { grid-template-columns: 1fr; }
+            .pending-house { flex-direction: column; text-align: center; }
+            .pending-house .actions { flex-direction: row; justify-content: center; width: 100%; }
+            .houses-grid { grid-template-columns: 1fr; }
+            .login-box { padding: 30px 20px; }
+            .detail-images img:first-child { height: 200px; }
+        }
+
+        .loading { display: inline-block; width: 20px; height: 20px; border: 3px solid rgba(255,255,255,0.3); border-radius: 50%; border-top-color: white; animation: spin 1s linear infinite; }
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        .badge { display: inline-block; padding: 4px 12px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; text-transform: uppercase; }
+        .badge-pending { background: #fff3cd; color: #856404; }
+        .badge-approved { background: #d4edda; color: #155724; }
+        .badge-rented { background: #f8d7da; color: #721c24; }
+        .badge-locked { background: #fee2e2; color: #991b1b; }
+
+        .hidden { display: none !important; }
+    </style>
+<base target="_blank">
+</head>
+<body>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="spinner"></div>
+        <p>Loading...</p>
+    </div>
+
+    <!-- Toast Container -->
+    <div class="toast-container" id="toastContainer"></div>
+
+    <!-- ==================== MAIN WEBSITE ==================== -->
+    <div id="mainWebsite">
+
+        <!-- Header -->
+        <header class="header">
+           <nav class="nav-links">
+    <button onclick="showSection('home')" class="active" id="nav-home">Home</button>
+    <button onclick="showSection('houses')" id="nav-houses">Browse Houses</button>
+    <button onclick="showSection('myapps')" id="nav-myapps">My Applications</button>
+    <button onclick="showSection('post')" id="nav-post">Post House</button>
+    <button onclick="showAdminLogin()" id="nav-admin">Admin</button>
+</nav>
+        </header>
+
+        <!-- Home Section -->
+        <section id="home" class="section active">
+            <div class="hero">
+                <div class="hero-bg"></div>
+                <div class="hero-overlay"></div>
+                <div class="hero-content">
+                    <h2>Find Your <span>Perfect Home</span></h2>
+                    <p>SASS Support Apartment connects landlords with quality tenants. Browse verified houses, or list your property with ease.</p>
+                    <div class="hero-buttons">
+                        <button class="btn btn-primary" onclick="showSection('houses')"><i class="fas fa-search"></i> Find a House</button>
+                        <button class="btn btn-outline" onclick="showSection('post')"><i class="fas fa-plus"></i> List Your Property</button>
+                    </div>
+                </div>
+            </div>
+
+            <div style="max-width: 1200px; margin: 60px auto; padding: 0 20px;">
+                <div class="section-title">
+                    <h2>How It Works</h2>
+                    <p>Simple steps to rent or list a property</p>
+                </div>
+                <div class="houses-grid" style="grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));">
+                    <div style="background: white; padding: 40px 30px; border-radius: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #1a5fb4, #3584e4); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: white; font-size: 1.8rem; font-weight: bold;">1</div>
+                        <h3 style="color: #1a5fb4; margin-bottom: 10px;">For Landlords</h3>
+                        <p style="color: #666;">Pay ₦5,000 yearly listing fee, upload 4 sides of your house photos, and submit for admin approval.</p>
+                    </div>
+                    <div style="background: white; padding: 40px 30px; border-radius: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #1a5fb4, #3584e4); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: white; font-size: 1.8rem; font-weight: bold;">2</div>
+                        <h3 style="color: #1a5fb4; margin-bottom: 10px;">Admin Review</h3>
+                        <p style="color: #666;">Our team verifies every listing manually. No house goes live without human approval.</p>
+                    </div>
+                    <div style="background: white; padding: 40px 30px; border-radius: 20px; text-align: center; box-shadow: 0 4px 15px rgba(0,0,0,0.1);">
+                        <div style="width: 70px; height: 70px; background: linear-gradient(135deg, #1a5fb4, #3584e4); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px; color: white; font-size: 1.8rem; font-weight: bold;">3</div>
+                        <h3 style="color: #1a5fb4; margin-bottom: 10px;">For Tenants</h3>
+                        <p style="color: #666;">Browse approved houses, pay a small unlock fee, and get admin approval to view full address & contact.</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Featured Houses on Home -->
+            <div style="max-width: 1200px; margin: 0 auto; padding: 0 20px 60px;">
+                <div class="section-title">
+                    <h2>Featured Listings</h2>
+                    <p>Recently approved properties ready for rent</p>
+                </div>
+                <div id="featuredHouses" class="houses-grid"></div>
+            </div>
+        </section>
+
+        <!-- Browse Houses Section -->
+        <section id="houses" class="section">
+            <div class="section-title">
+                <h2>Available Houses</h2>
+                <p>Browse verified properties ready for rent</p>
+            </div>
+            <div class="search-bar">
+                <input type="text" id="searchInput" placeholder="Search by location, address, or owner name..." onkeyup="searchHouses()">
+                <i class="fas fa-search"></i>
+            </div>
+            <div id="housesList" class="houses-grid"></div>
+        </section>
+
+        <!-- My Applications Section -->
+        <section id="myapps" class="section">
+            <div class="section-title">
+                <h2>My Applications</h2>
+                <p>Track your rental applications and unlock status</p>
+            </div>
+            <div class="form-container" style="max-width: 500px; margin-bottom: 40px;">
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Enter your email to view your applications</label>
+                    <input type="email" id="myAppsEmail" placeholder="your@email.com" value="">
+                </div>
+                <button type="button" class="btn btn-primary" style="width: 100%;" onclick="loadMyApplications()">
+                    <i class="fas fa-search"></i> View My Applications
+                </button>
+            </div>
+            <div id="myApplicationsList"></div>
+        </section>
+
+        <!-- Post House Section -->
+        <section id="post" class="section">
+            <div class="section-title">
+                <h2>List Your Property</h2>
+                <p>Fill in your details and pay the yearly listing fee</p>
+            </div>
+
+            <div class="form-container">
+                <div style="background: #fffbeb; border: 2px solid #f59e0b; border-radius: 12px; padding: 20px; margin-bottom: 25px;">
+                    <p style="color: #92400e; font-size: 0.95rem;"><i class="fas fa-exclamation-triangle"></i> <strong>Important:</strong> Your house will NOT appear in listings until an admin manually approves it after payment verification. Listing fee is valid for one year.</p>
+                </div>
+
+                <form id="postForm" onsubmit="handlePostSubmit(event)">
+                    <div class="form-group">
+                        <label><i class="fas fa-user"></i> Your Full Name *</label>
+                        <input type="text" id="ownerName" required placeholder="Enter your full name">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-phone"></i> Phone Number *</label>
+                        <input type="tel" id="ownerPhone" required placeholder="e.g. 08012345678">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-map-marker-alt"></i> Your Location (City/State) *</label>
+                        <input type="text" id="ownerLocation" required placeholder="e.g. Lagos, Nigeria">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-home"></i> House Address *</label>
+                        <input type="text" id="houseAddress" required placeholder="Full address of the house">
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-money-bill"></i> Yearly Rent Price (₦) *</label>
+                        <input type="number" id="housePrice" required placeholder="e.g. 1500000" min="1000">
+                        <p style="color: #888; font-size: 0.85rem; margin-top: 5px;">Enter the total rent price for one year</p>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-align-left"></i> Description</label>
+                        <textarea id="houseDesc" placeholder="Describe the house (bedrooms, bathrooms, amenities...)"></textarea>
+                    </div>
+
+                    <div class="form-group">
+                        <label><i class="fas fa-images"></i> Upload 4 Sides of the House *</label>
+                        <p style="color: #888; font-size: 0.9rem; margin-bottom: 15px;">Click each box to upload: Front, Back, Left Side, and Right Side views</p>
+                        <div class="image-upload-group">
+                            <div class="image-upload" id="upload1">
+                                <input type="file" id="img1" accept="image/*" onchange="previewImage(this, 'upload1')">
+                                <i class="fas fa-camera"></i>
+                                <p>Front View</p>
+                                <img class="preview-img" id="preview1" alt="Front view">
+                                <button type="button" class="remove-img" onclick="removeImage(event, 'upload1', 'img1')"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="image-upload" id="upload2">
+                                <input type="file" id="img2" accept="image/*" onchange="previewImage(this, 'upload2')">
+                                <i class="fas fa-camera"></i>
+                                <p>Back View</p>
+                                <img class="preview-img" id="preview2" alt="Back view">
+                                <button type="button" class="remove-img" onclick="removeImage(event, 'upload2', 'img2')"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="image-upload" id="upload3">
+                                <input type="file" id="img3" accept="image/*" onchange="previewImage(this, 'upload3')">
+                                <i class="fas fa-camera"></i>
+                                <p>Left Side</p>
+                                <img class="preview-img" id="preview3" alt="Left side">
+                                <button type="button" class="remove-img" onclick="removeImage(event, 'upload3', 'img3')"><i class="fas fa-times"></i></button>
+                            </div>
+                            <div class="image-upload" id="upload4">
+                                <input type="file" id="img4" accept="image/*" onchange="previewImage(this, 'upload4')">
+                                <i class="fas fa-camera"></i>
+                                <p>Right Side</p>
+                                <img class="preview-img" id="preview4" alt="Right side">
+                                <button type="button" class="remove-img" onclick="removeImage(event, 'upload4', 'img4')"><i class="fas fa-times"></i></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="payment-box">
+                        <h3><i class="fas fa-lock"></i> Secure Payment</h3>
+                        <div class="amount">₦5,000</div>
+                        <p>Yearly listing fee via Flutterwave</p>
+                    </div>
+
+                    <button type="submit" class="btn btn-primary" style="width: 100%; font-size: 1.1rem;">
+                        <i class="fas fa-credit-card"></i> Pay ₦5,000 & Submit for Review
+                    </button>
+                </form>
+            </div>
+        </section>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p><i class="fas fa-building"></i> SASS Support Apartment &copy; 2026. All rights reserved.</p>
+            <p style="margin-top: 10px; font-size: 0.9rem;">Trusted by landlords and tenants across Nigeria</p>
+        </footer>
+    </div>
+
+    <!-- ==================== ADMIN LOGIN SCREEN ==================== -->
+    <div id="loginScreen" class="login-container" style="display: none;">
+        <div class="login-box">
+            <div class="logo-icon"><i class="fas fa-shield-alt"></i></div>
+            <h2>Admin Login</h2>
+            <p>Enter your credentials to access the admin dashboard</p>
+            <form onsubmit="handleLogin(event)">
+                <div class="form-group">
+                    <label><i class="fas fa-user"></i> Username</label>
+                    <input type="text" id="loginUsername" required placeholder="Enter username" autocomplete="username">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-lock"></i> Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter password" autocomplete="current-password">
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-sign-in-alt"></i> Login</button>
+            </form>
+            <button type="button" class="btn btn-secondary" style="margin-top: 15px; width: 100%;" onclick="backToSite()">
+                <i class="fas fa-arrow-left"></i> Back to Website
+            </button>
+        </div>
+    </div>
+
+    <!-- ==================== ADMIN DASHBOARD ==================== -->
+    <div id="adminDashboard" style="display: none;">
+        <header class="header">
+            <h1><i class="fas fa-shield-alt"></i> Admin Dashboard</h1>
+            <nav class="nav-links">
+                <button onclick="adminLogout()"><i class="fas fa-sign-out-alt"></i> Logout</button>
+            </nav>
+        </header>
+
+        <div style="padding: 40px 20px; max-width: 1200px; margin: 0 auto;">
+            <div class="admin-stats">
+                <div class="stat-card">
+                    <i class="fas fa-clock"></i>
+                    <div class="number" id="pendingCount">0</div>
+                    <div class="label">Pending Approval</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-check-circle"></i>
+                    <div class="number" id="approvedCount">0</div>
+                    <div class="label">Approved Houses</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-home"></i>
+                    <div class="number" id="rentedCount">0</div>
+                    <div class="label">Rented Out</div>
+                </div>
+                <div class="stat-card">
+                    <i class="fas fa-money-bill-wave"></i>
+                    <div class="number" id="revenueCount">₦0</div>
+                    <div class="label">Total Revenue</div>
+                </div>
+            </div>
+
+            <div class="admin-tabs">
+                <button class="admin-tab active" onclick="switchAdminTab('pending', this)">Pending Approval</button>
+                <button class="admin-tab" onclick="switchAdminTab('approved', this)">Approved Houses</button>
+                <button class="admin-tab" onclick="switchAdminTab('rented', this)">Rented Houses</button>
+                <button class="admin-tab" onclick="switchAdminTab('applications', this)">Applications</button>
+            </div>
+
+            <div id="admin-pending" class="admin-section active">
+                <div id="pendingList"></div>
+            </div>
+
+            <div id="admin-approved" class="admin-section">
+                <div id="approvedList"></div>
+            </div>
+
+            <div id="admin-rented" class="admin-section">
+                <div id="rentedList"></div>
+            </div>
+
+            <div id="admin-applications" class="admin-section">
+                <div id="applicationsList"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Landlord Payment Modal -->
+    <div class="modal-overlay" id="landlordPaymentModal">
+        <div class="modal">
+            <button type="button" class="modal-close" onclick="closeModal('landlordPaymentModal')">&times;</button>
+            <h3><i class="fas fa-credit-card"></i> Complete Listing Payment</h3>
+            <p style="margin-bottom: 20px; color: #666;">You are about to pay <strong>₦5,000</strong> yearly listing fee via Flutterwave.</p>
+
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" id="landlordPayEmail" required placeholder="your@email.com">
+            </div>
+
+            <div style="background: #f8f9fa; padding: 15px; border-radius: 8px; margin: 20px 0;">
+                <p style="font-size: 0.9rem; color: #666;"><i class="fas fa-info-circle"></i> Your listing will be reviewed by admin after payment. Valid for 1 year.</p>
+            </div>
+
+            <button type="button" class="btn btn-success" style="width: 100%;" onclick="processLandlordPayment()">
+                <i class="fas fa-lock"></i> Pay ₦5,000 Now
+            </button>
+        </div>
+    </div>
+
+    <!-- Tenant Unlock Modal -->
+    <div class="modal-overlay" id="tenantUnlockModal">
+        <div class="modal">
+            <button type="button" class="modal-close" onclick="closeModal('tenantUnlockModal')">&times;</button>
+            <h3><i class="fas fa-unlock"></i> Unlock House Details</h3>
+            <p style="margin-bottom: 20px; color: #666;">Pay <strong>₦2,000</strong> to unlock the full address and landlord contact. Admin will review your request.</p>
+
+            <div class="form-group">
+                <label>Your Full Name *</label>
+                <input type="text" id="unlockTenantName" required placeholder="Enter your name">
+            </div>
+
+            <div class="form-group">
+                <label>Phone Number *</label>
+                <input type="tel" id="unlockTenantPhone" required placeholder="e.g. 08012345678">
+            </div>
+
+            <div class="form-group">
+                <label>Email Address *</label>
+                <input type="email" id="unlockTenantEmail" required placeholder="your@email.com">
+            </div>
+
+            <div class="form-group">
+                <label>Message to Landlord</label>
+                <textarea id="unlockTenantMessage" placeholder="Introduce yourself and when you'd like to move in..."></textarea>
+            </div>
+
+            <button type="button" class="btn btn-success" style="width: 100%;" onclick="processTenantUnlock()">
+                <i class="fas fa-lock"></i> Pay ₦2,000 & Submit Application
+            </button>
+        </div>
+    </div>
+
+    <!-- House Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal wide">
+            <button type="button" class="modal-close" onclick="closeModal('detailModal')">&times;</button>
+            <div id="detailContent"></div>
+        </div>
+    </div>
+
+    <script>
+        // ==================== CONFIGURATION ====================
+        // REPLACE THESE WITH YOUR ACTUAL KEYS BEFORE DEPLOYING
+        const SUPABASE_URL = 'https://quwxqfeuzogbvzvesmwr.supabase.co';
+        const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InF1d3hxZmV1em9nYnZ6dmVzbXdyIiwicm9sZSI6ImFub24iLCJpYXQiOjE3Nzc0Njg1MjMsImV4cCI6MjA5MzA0NDUyM30._hdzIFay0DMPHWoYB912T5ZvZfGONB1dIoEbKSbsef8';
+        const FLW_PUBLIC_KEY = 'FLWPUBK_TEST-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-X';
+
+        const LISTING_FEE = 5000;
+        const UNLOCK_FEE = 2000;
+
+        // ==================== ADMIN CREDENTIALS ====================
+        var ADMIN_USERNAME = "admin";
+        var ADMIN_PASSWORD = "admin123";
+
+        // ==================== SUPABASE CLIENT ====================
+        let supabaseClient = null;
+        let isSupabaseConnected = false;
+
+        function initSupabase() {
+            try {
+                if (typeof supabase !== 'undefined' && SUPABASE_URL.includes('supabase.co') && !SUPABASE_URL.includes('your-project')) {
+                    supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                    isSupabaseConnected = true;
+                    console.log('Supabase connected');
+                    return true;
+                }
+            } catch (e) {
+                console.error('Supabase init failed:', e);
+            }
+            isSupabaseConnected = false;
+            return false;
+        }
+
+        initSupabase();
+
+        // ==================== STATE ====================
+        var houses = [];
+        var pendingHouses = [];
+        var applications = [];
+        var myApplications = [];
+        var currentUnlockHouseId = null;
+        var tempLandlordData = null;
+        var currentUserEmail = localStorage.getItem('sassUserEmail') || '';
+
+        // ==================== UTILS ====================
+        function showLoading(text) {
+            var overlay = document.getElementById('loadingOverlay');
+            if (text) overlay.querySelector('p').textContent = text;
+            overlay.classList.add('active');
+        }
+
+        function hideLoading() {
+            document.getElementById('loadingOverlay').classList.remove('active');
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            var div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        // ==================== TOAST ====================
+        function showToast(message, type) {
+            type = type || 'info';
+            var container = document.getElementById('toastContainer');
+            var toast = document.createElement('div');
+            toast.className = 'toast ' + type;
+            var icons = { success: 'check-circle', error: 'exclamation-circle', info: 'info-circle' };
+            var colors = { success: '#2ec27e', error: '#e01b24', info: '#3584e4' };
+            toast.innerHTML = `<i class="fas fa-${icons[type]}" style="color: ${colors[type]}; font-size: 1.2rem;"></i><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+            setTimeout(function() { toast.remove(); }, 4000);
+        }
+
+        // ==================== NAVIGATION ====================
+        function showSection(sectionId) {
+            document.querySelectorAll('#mainWebsite .section').forEach(function(s) { s.classList.remove('active'); });
+            document.querySelectorAll('#mainWebsite .nav-links a').forEach(function(a) { a.classList.remove('active'); });
+
+            var section = document.getElementById(sectionId);
+            var navLink = document.getElementById('nav-' + sectionId);
+
+            if (section) section.classList.add('active');
+            if (navLink) navLink.classList.add('active');
+
+            if (sectionId === 'houses') renderHouses();
+            if (sectionId === 'home') renderFeaturedHouses();
+            if (sectionId === 'myapps') {
+                document.getElementById('myAppsEmail').value = currentUserEmail;
+                if (currentUserEmail) loadMyApplications();
+            }
+
+            window.scrollTo(0, 0);
+        }
+
+        function showAdminLogin() {
+            document.getElementById('mainWebsite').style.display = 'none';
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.getElementById('loginScreen').style.display = 'flex';
+            document.getElementById('loginUsername').value = '';
+            document.getElementById('loginPassword').value = '';
+        }
+
+        function backToSite() {
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainWebsite').style.display = 'block';
+            showSection('home');
+        }
+
+        function handleLogin(e) {
+            e.preventDefault();
+            var username = document.getElementById('loginUsername').value.trim();
+            var password = document.getElementById('loginPassword').value;
+
+            if (username === ADMIN_USERNAME && password === ADMIN_PASSWORD) {
+                document.getElementById('loginScreen').style.display = 'none';
+                document.getElementById('mainWebsite').style.display = 'none';
+                document.getElementById('adminDashboard').style.display = 'block';
+                renderAdmin();
+                showToast('Welcome, Admin!', 'success');
+            } else {
+                showToast('Invalid username or password', 'error');
+            }
+        }
+
+        function adminLogout() {
+            document.getElementById('adminDashboard').style.display = 'none';
+            document.getElementById('mainWebsite').style.display = 'block';
+            showSection('home');
+            showToast('Logged out successfully', 'info');
+        }
+
+        // ==================== IMAGE UPLOAD ====================
+        function previewImage(input, uploadId) {
+            var file = input.files[0];
+            if (!file) return;
+            if (!file.type.startsWith('image/')) {
+                showToast('Please select an image file', 'error');
+                input.value = '';
+                return;
+            }
+            if (file.size > 5 * 1024 * 1024) {
+                showToast('Image must be less than 5MB', 'error');
+                input.value = '';
+                return;
+            }
+            var reader = new FileReader();
+            reader.onload = function(e) {
+                var uploadDiv = document.getElementById(uploadId);
+                var preview = uploadDiv.querySelector('.preview-img');
+                uploadDiv.classList.add('has-image');
+                preview.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function removeImage(event, uploadId, inputId) {
+            event.preventDefault();
+            event.stopPropagation();
+            var uploadDiv = document.getElementById(uploadId);
+            var input = document.getElementById(inputId);
+            var preview = uploadDiv.querySelector('.preview-img');
+            input.value = '';
+            preview.src = '';
+            uploadDiv.classList.remove('has-image');
+        }
+
+        // ==================== POST HOUSE (Landlord) ====================
+        function handlePostSubmit(e) {
+            e.preventDefault();
+
+            var name = document.getElementById('ownerName').value.trim();
+            var phone = document.getElementById('ownerPhone').value.trim();
+            var location = document.getElementById('ownerLocation').value.trim();
+            var address = document.getElementById('houseAddress').value.trim();
+            var price = document.getElementById('housePrice').value;
+            var desc = document.getElementById('houseDesc').value.trim();
+
+            var images = [];
+            for (var i = 1; i <= 4; i++) {
+                var preview = document.getElementById('preview' + i);
+                if (!preview.src || preview.src === window.location.href || !preview.src.startsWith('data:')) {
+                    showToast('Please upload all 4 sides of the house (missing image ' + i + ')', 'error');
+                    return;
+                }
+                images.push(preview.src);
+            }
+
+            tempLandlordData = {
+                owner_name: name,
+                owner_phone: phone,
+                owner_location: location,
+                address: address,
+                price: parseInt(price),
+                description: desc,
+                images: images,
+                status: 'pending',
+                payment_status: 'pending'
+            };
+
+            document.getElementById('landlordPaymentModal').classList.add('active');
+            document.getElementById('landlordPayEmail').value = '';
+        }
+
+        function processLandlordPayment() {
+            var email = document.getElementById('landlordPayEmail').value.trim();
+            if (!email) { showToast('Please enter your email', 'error'); return; }
+            if (!email.includes('@') || !email.includes('.')) { showToast('Please enter a valid email', 'error'); return; }
+
+            var btn = event.target;
+            var originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Processing...';
+            btn.disabled = true;
+
+            var txRef = 'SASS-LIST-' + Date.now();
+
+            // Check if Flutterwave is available
+            if (typeof FlutterwaveCheckout !== 'function' || FLW_PUBLIC_KEY.includes('xxxx')) {
+                showToast('Demo mode: Simulating payment...', 'info');
+                setTimeout(function() {
+                    completeLandlordPayment({
+                        tx_ref: txRef,
+                        email: email,
+                        amount: LISTING_FEE,
+                        status: 'successful'
+                    }, btn, originalText);
+                }, 2000);
+                return;
+            }
+
+            FlutterwaveCheckout({
+                public_key: FLW_PUBLIC_KEY,
+                tx_ref: txRef,
+                amount: LISTING_FEE,
+                currency: 'NGN',
+                payment_options: 'card,ussd,banktransfer',
+                customer: {
+                    email: email,
+                    phone_number: tempLandlordData.owner_phone,
+                    name: tempLandlordData.owner_name,
+                },
+                customizations: {
+                    title: 'SASS Apartment Listing',
+                    description: 'Yearly house listing fee',
+                    logo: 'https://via.placeholder.com/50x50/1a5fb4/ffffff?text=S',
+                },
+                callback: function(data) {
+                    if (data.status === 'successful') {
+                        completeLandlordPayment(data, btn, originalText);
+                    } else {
+                        showToast('Payment was not completed.', 'error');
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }
+                },
+                onclose: function() {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        async function completeLandlordPayment(paymentData, btn, originalText) {
+            tempLandlordData.payment_status = 'paid';
+            tempLandlordData.payment_ref = paymentData.tx_ref || ('FLW-' + Date.now());
+            tempLandlordData.payer_email = paymentData.email;
+            tempLandlordData.payment_amount = LISTING_FEE;
+            tempLandlordData.payment_provider = 'flutterwave';
+
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    var { data, error } = await supabaseClient
+                        .from('pending_houses')
+                        .insert([tempLandlordData])
+                        .select();
+
+                    if (error) throw error;
+
+                    await supabaseClient.from('payments').insert([{
+                        tx_ref: tempLandlordData.payment_ref,
+                        amount: LISTING_FEE,
+                        currency: 'NGN',
+                        email: paymentData.email,
+                        name: tempLandlordData.owner_name,
+                        phone: tempLandlordData.owner_phone,
+                        status: 'successful',
+                        payment_provider: 'flutterwave',
+                        narration: 'Yearly house listing fee'
+                    }]);
+
+                    showToast('Payment successful! Your listing is pending admin approval.', 'success');
+                } catch (err) {
+                    showToast('Database error: ' + err.message, 'error');
+                    console.error(err);
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
+            } else {
+                // Demo mode: use localStorage
+                var pending = JSON.parse(localStorage.getItem('sassPending') || '[]');
+                tempLandlordData.id = 'pending-' + Date.now();
+                tempLandlordData.created_at = new Date().toISOString();
+                pending.push(tempLandlordData);
+                localStorage.setItem('sassPending', JSON.stringify(pending));
+                showToast('Payment successful! (Demo mode - no Supabase connected)', 'success');
+            }
+
+            document.getElementById('postForm').reset();
+            for (var i = 1; i <= 4; i++) {
+                var uploadDiv = document.getElementById('upload' + i);
+                var preview = document.getElementById('preview' + i);
+                var input = document.getElementById('img' + i);
+                uploadDiv.classList.remove('has-image');
+                preview.src = '';
+                input.value = '';
+            }
+
+            closeModal('landlordPaymentModal');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            tempLandlordData = null;
+        }
+
+        // ==================== LOAD DATA FROM SUPABASE ====================
+        async function loadApprovedHouses() {
+            if (!isSupabaseConnected || !supabaseClient) {
+                houses = JSON.parse(localStorage.getItem('sassHouses') || '[]');
+                return;
+            }
+            try {
+                showLoading('Loading houses...');
+                var { data, error } = await supabaseClient
+                    .from('houses')
+                    .select('*')
+                    .in('status', ['approved', 'rented'])
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                houses = data || [];
+            } catch (err) {
+                console.error('Error loading houses:', err);
+                houses = JSON.parse(localStorage.getItem('sassHouses') || '[]');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        async function loadPendingHouses() {
+            if (!isSupabaseConnected || !supabaseClient) {
+                pendingHouses = JSON.parse(localStorage.getItem('sassPending') || '[]');
+                return;
+            }
+            try {
+                var { data, error } = await supabaseClient
+                    .from('pending_houses')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                pendingHouses = data || [];
+            } catch (err) {
+                console.error('Error loading pending:', err);
+                pendingHouses = JSON.parse(localStorage.getItem('sassPending') || '[]');
+            }
+        }
+
+        async function loadAllApplications() {
+            if (!isSupabaseConnected || !supabaseClient) {
+                applications = JSON.parse(localStorage.getItem('sassApplications') || '[]');
+                return;
+            }
+            try {
+                var { data, error } = await supabaseClient
+                    .from('applications')
+                    .select('*')
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                applications = data || [];
+            } catch (err) {
+                console.error('Error loading applications:', err);
+                applications = JSON.parse(localStorage.getItem('sassApplications') || '[]');
+            }
+        }
+
+        async function loadMyApplications() {
+            var email = document.getElementById('myAppsEmail').value.trim();
+            if (!email) { showToast('Please enter your email', 'error'); return; }
+            if (!email.includes('@')) { showToast('Please enter a valid email', 'error'); return; }
+
+            currentUserEmail = email;
+            localStorage.setItem('sassUserEmail', email);
+
+            var container = document.getElementById('myApplicationsList');
+            container.innerHTML = '<div class="no-houses"><i class="fas fa-spinner fa-spin"></i><h3>Loading...</h3></div>';
+
+            if (!isSupabaseConnected || !supabaseClient) {
+                var allApps = JSON.parse(localStorage.getItem('sassApplications') || '[]');
+                myApplications = allApps.filter(function(a) { return a.tenant_email === email; });
+                renderMyApplications();
+                return;
+            }
+
+            try {
+                showLoading('Loading your applications...');
+                var { data, error } = await supabaseClient
+                    .from('applications')
+                    .select('*')
+                    .eq('tenant_email', email)
+                    .order('created_at', { ascending: false });
+
+                if (error) throw error;
+                myApplications = data || [];
+                renderMyApplications();
+            } catch (err) {
+                showToast('Error: ' + err.message, 'error');
+                container.innerHTML = '';
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // ==================== RENDER HOUSES (PUBLIC) ====================
+        function isUnlocked(houseId) {
+            if (!currentUserEmail || !myApplications.length) return false;
+            return myApplications.some(function(a) {
+                return a.house_id === houseId && a.status === 'approved';
+            });
+        }
+
+        function hasPendingApplication(houseId) {
+            if (!currentUserEmail || !myApplications.length) return false;
+            return myApplications.some(function(a) {
+                return a.house_id === houseId && a.status === 'pending';
+            });
+        }
+
+        function createHouseCard(house) {
+            var unlocked = isUnlocked(house.id);
+            var pending = hasPendingApplication(house.id);
+
+            var addressDisplay = unlocked 
+                ? escapeHtml(house.address)
+                : `<span class="blurred">${escapeHtml(house.address ? house.address.substring(0, 4) + '*******' : '********')}</span>`;
+
+            var phoneDisplay = unlocked
+                ? escapeHtml(house.owner_phone)
+                : '<span class="blurred">***********</span>';
+
+            var actionBtn = '';
+            if (unlocked) {
+                actionBtn = `<button type="button" class="btn btn-success" onclick="viewDetails('${house.id}')" style="flex: 1;"><i class="fas fa-eye"></i> View Details</button>`;
+            } else if (pending) {
+                actionBtn = `<button type="button" class="btn btn-warning" style="flex: 1; cursor: not-allowed;" disabled><i class="fas fa-clock"></i> Pending Approval</button>`;
+            } else {
+                actionBtn = `<button type="button" class="btn btn-primary" onclick="openUnlock('${house.id}')" style="flex: 1;"><i class="fas fa-unlock"></i> Unlock (₦2k)</button>`;
+            }
+
+            var images = house.images || [];
+            var imgNav = images.map(function(img, i) {
+                return `<button type="button" onclick="changeImage(this, '${img}')">${i + 1}</button>`;
+            }).join('');
+
+            var statusBadge = unlocked 
+                ? '<span class="badge badge-approved" style="margin-top: 10px;"><i class="fas fa-unlock"></i> Unlocked</span>'
+                : pending 
+                    ? '<span class="badge badge-pending" style="margin-top: 10px;"><i class="fas fa-clock"></i> Approval Pending</span>'
+                    : '<span class="badge badge-locked" style="margin-top: 10px;"><i class="fas fa-lock"></i> Locked</span>';
+
+            return `
+                <div class="house-card">
+                    <div class="house-images">
+                        <img src="${images[0] || 'https://via.placeholder.com/400x300?text=No+Image'}" class="active" style="opacity: 1;" alt="House">
+                        <div class="image-nav">${imgNav}</div>
+                    </div>
+                    <div class="house-info">
+                        <h3>${addressDisplay}</h3>
+                        <div class="price">₦${(house.price || 0).toLocaleString()}/year</div>
+                        <div class="details">
+                            <span><i class="fas fa-user"></i> ${escapeHtml(house.owner_name)}</span>
+                            <span><i class="fas fa-map-marker-alt"></i> ${escapeHtml(house.owner_location)}</span>
+                            <span><i class="fas fa-phone"></i> ${phoneDisplay}</span>
+                            ${house.description ? `<span><i class="fas fa-info-circle"></i> ${escapeHtml(house.description.substring(0, 60))}...</span>` : ''}
+                        </div>
+                        ${statusBadge}
+                    </div>
+                    <div class="house-actions">
+                        <button type="button" class="btn btn-secondary" onclick="viewDetails('${house.id}')" style="flex: 0.4;"><i class="fas fa-eye"></i> View</button>
+                        ${actionBtn}
+                    </div>
+                </div>
+            `;
+        }
+
+        function changeImage(btn, src) {
+            var container = btn.closest('.house-images');
+            var img = container.querySelector('img');
+            img.style.opacity = '0';
+            setTimeout(function() {
+                img.src = src;
+                img.style.opacity = '1';
+            }, 200);
+        }
+
+        async function renderHouses() {
+            await loadApprovedHouses();
+            var container = document.getElementById('housesList');
+            var approved = houses.filter(function(h) { return h.status === 'approved'; });
+
+            if (approved.length === 0) {
+                container.innerHTML = '<div class="no-houses"><i class="fas fa-home"></i><h3>No Houses Available</h3><p>Check back later or be the first to list your property!</p></div>';
+                return;
+            }
+
+            container.innerHTML = approved.map(function(h) { return createHouseCard(h); }).join('');
+        }
+
+        async function renderFeaturedHouses() {
+            await loadApprovedHouses();
+            var container = document.getElementById('featuredHouses');
+            var approved = houses.filter(function(h) { return h.status === 'approved'; }).slice(0, 3);
+
+            if (approved.length === 0) {
+                container.innerHTML = '<div class="no-houses" style="grid-column: 1 / -1;"><i class="fas fa-home"></i><h3>No Featured Houses Yet</h3><p>Be the first to list your property!</p></div>';
+                return;
+            }
+
+            container.innerHTML = approved.map(function(h) { return createHouseCard(h); }).join('');
+        }
+
+        function viewDetails(houseId) {
+            var house = houses.find(function(h) { return h.id === houseId; });
+            if (!house) {
+                var app = myApplications.find(function(a) { return a.house_id === houseId; });
+                if (app) {
+                    house = {
+                        id: houseId,
+                        address: app.house_address,
+                        owner_name: app.landlord_name,
+                        owner_phone: app.landlord_phone,
+                        owner_location: 'Nigeria',
+                        price: 0,
+                        description: 'Rented house',
+                        images: [],
+                        status: 'rented'
+                    };
+                } else {
+                    return;
+                }
+            }
+
+            var unlocked = isUnlocked(houseId);
+            var pending = hasPendingApplication(houseId);
+
+            var addressHtml = unlocked 
+                ? escapeHtml(house.address)
+                : `<span class="blurred">${escapeHtml(house.address ? house.address.substring(0, 4) + '*******' : '********')}</span> <span class="badge badge-locked"><i class="fas fa-lock"></i> Locked</span>`;
+
+            var phoneHtml = unlocked
+                ? escapeHtml(house.owner_phone)
+                : '<span class="blurred">***********</span>';
+
+            var actionHtml = '';
+            if (unlocked) {
+                var cleanPhone = (house.owner_phone || '').replace(/[^0-9+]/g, '');
+                actionHtml = `
+                    <div style="background: #d4edda; padding: 15px; border-radius: 10px; margin-bottom: 20px; color: #155724;">
+                        <i class="fas fa-check-circle"></i> <strong>Unlocked!</strong> You can now contact the landlord directly.
+                    </div>
+                    <div style="display: flex; gap: 10px;">
+                        <a href="tel:${cleanPhone}" class="btn btn-success" style="flex: 1;"><i class="fas fa-phone"></i> Call Landlord</a>
+                        <a href="https://wa.me/${cleanPhone}" target="_blank" class="btn btn-primary" style="flex: 1; background: #25d366; color: white;"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                    </div>`;
+            } else if (pending) {
+                actionHtml = `<div style="background: #fff3cd; padding: 15px; border-radius: 10px; text-align: center; color: #856404;"><i class="fas fa-clock"></i> Your application is pending admin approval. You will see contact details once approved.</div>`;
+            } else {
+                actionHtml = `
+                    <div class="unlock-prompt">
+                        <p><i class="fas fa-lock"></i> Address and phone number are hidden. Pay ₦2,000 to unlock and apply.</p>
+                        <button type="button" class="btn btn-primary" onclick="closeModal('detailModal'); openUnlock('${houseId}')">
+                            <i class="fas fa-unlock"></i> Unlock Now (₦2,000)
+                        </button>
+                    </div>`;
+            }
+
+            var imagesHtml = (house.images || []).map(function(img) {
+                return `<img src="${img}" alt="House view" onclick="window.open('${img}')">`;
+            }).join('');
+
+            document.getElementById('detailContent').innerHTML = `
+                <h3 style="color: #1a5fb4; margin-bottom: 10px;">${addressHtml}</h3>
+                <div class="detail-images">${imagesHtml}</div>
+                <div class="price" style="font-size: 1.8rem; color: #2ec27e; font-weight: bold; margin-bottom: 15px;">₦${(house.price || 0).toLocaleString()}/year</div>
+                <div style="display: flex; flex-direction: column; gap: 10px; margin-bottom: 20px;">
+                    <p><i class="fas fa-user" style="color: #1a5fb4; width: 20px;"></i> <strong>Owner:</strong> ${escapeHtml(house.owner_name)}</p>
+                    <p><i class="fas fa-map-marker-alt" style="color: #1a5fb4; width: 20px;"></i> <strong>Location:</strong> ${escapeHtml(house.owner_location)}</p>
+                    <p><i class="fas fa-phone" style="color: #1a5fb4; width: 20px;"></i> <strong>Phone:</strong> ${phoneHtml}</p>
+                    ${house.description ? `<p><i class="fas fa-align-left" style="color: #1a5fb4; width: 20px;"></i> <strong>Description:</strong> ${escapeHtml(house.description)}</p>` : ''}
+                    <p><i class="fas fa-calendar" style="color: #1a5fb4; width: 20px;"></i> <strong>Listed:</strong> ${house.created_at ? new Date(house.created_at).toLocaleDateString() : 'Recently'}</p>
+                </div>
+                ${actionHtml}
+            `;
+
+            document.getElementById('detailModal').classList.add('active');
+        }
+
+        // ==================== SEARCH ====================
+        function searchHouses() {
+            var query = document.getElementById('searchInput').value.toLowerCase().trim();
+            var cards = document.querySelectorAll('.house-card');
+            var hasResults = false;
+
+            cards.forEach(function(card) {
+                if (card.textContent.toLowerCase().includes(query)) {
+                    card.style.display = '';
+                    hasResults = true;
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+
+            var existing = document.getElementById('noSearchResults');
+            if (existing) existing.remove();
+
+            if (!hasResults && cards.length > 0) {
+                var msg = document.createElement('div');
+                msg.id = 'noSearchResults';
+                msg.className = 'no-houses';
+                msg.style.gridColumn = '1 / -1';
+                msg.innerHTML = '<i class="fas fa-search"></i><h3>No Results Found</h3><p>Try different search terms</p>';
+                document.getElementById('housesList').appendChild(msg);
+            }
+        }
+
+        // ==================== TENANT UNLOCK / APPLY ====================
+        function openUnlock(houseId) {
+            currentUnlockHouseId = houseId;
+            document.getElementById('tenantUnlockModal').classList.add('active');
+            document.getElementById('unlockTenantName').value = '';
+            document.getElementById('unlockTenantPhone').value = '';
+            document.getElementById('unlockTenantEmail').value = currentUserEmail || '';
+            document.getElementById('unlockTenantMessage').value = '';
+        }
+
+        function processTenantUnlock() {
+            var name = document.getElementById('unlockTenantName').value.trim();
+            var phone = document.getElementById('unlockTenantPhone').value.trim();
+            var email = document.getElementById('unlockTenantEmail').value.trim();
+            var message = document.getElementById('unlockTenantMessage').value.trim();
+
+            if (!name || !phone || !email) {
+                showToast('Please fill in all required fields', 'error');
+                return;
+            }
+            if (!email.includes('@') || !email.includes('.')) {
+                showToast('Please enter a valid email', 'error');
+                return;
+            }
+
+            var house = houses.find(function(h) { return h.id === currentUnlockHouseId; });
+            if (!house) { showToast('House not found', 'error'); return; }
+
+            var btn = event.target;
+            var originalText = btn.innerHTML;
+            btn.innerHTML = '<span class="loading"></span> Processing...';
+            btn.disabled = true;
+
+            var txRef = 'SASS-APP-' + Date.now();
+
+            if (typeof FlutterwaveCheckout !== 'function' || FLW_PUBLIC_KEY.includes('xxxx')) {
+                showToast('Demo mode: Simulating payment...', 'info');
+                setTimeout(function() {
+                    completeTenantUnlock({
+                        tx_ref: txRef,
+                        email: email,
+                        amount: UNLOCK_FEE,
+                        status: 'successful'
+                    }, name, phone, message, btn, originalText);
+                }, 2000);
+                return;
+            }
+
+            FlutterwaveCheckout({
+                public_key: FLW_PUBLIC_KEY,
+                tx_ref: txRef,
+                amount: UNLOCK_FEE,
+                currency: 'NGN',
+                payment_options: 'card,ussd,banktransfer',
+                customer: {
+                    email: email,
+                    phone_number: phone,
+                    name: name,
+                },
+                customizations: {
+                    title: 'SASS House Unlock',
+                    description: 'Unlock house details and apply',
+                    logo: 'https://via.placeholder.com/50x50/1a5fb4/ffffff?text=S',
+                },
+                callback: function(data) {
+                    if (data.status === 'successful') {
+                        completeTenantUnlock(data, name, phone, message, btn, originalText);
+                    } else {
+                        showToast('Payment was not completed.', 'error');
+                        btn.innerHTML = originalText;
+                        btn.disabled = false;
+                    }
+                },
+                onclose: function() {
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                }
+            });
+        }
+
+        async function completeTenantUnlock(paymentData, name, phone, message, btn, originalText) {
+            var house = houses.find(function(h) { return h.id === currentUnlockHouseId; });
+            if (!house) return;
+
+            currentUserEmail = paymentData.email;
+            localStorage.setItem('sassUserEmail', paymentData.email);
+
+            var appData = {
+                house_id: currentUnlockHouseId,
+                house_address: house.address,
+                landlord_name: house.owner_name,
+                landlord_phone: house.owner_phone,
+                tenant_name: name,
+                tenant_phone: phone,
+                tenant_email: paymentData.email,
+                tenant_message: message,
+                status: 'pending'
+            };
+
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    var { data, error } = await supabaseClient
+                        .from('applications')
+                        .insert([appData])
+                        .select();
+
+                    if (error) throw error;
+
+                    await supabaseClient.from('payments').insert([{
+                        tx_ref: paymentData.tx_ref || ('FLW-' + Date.now()),
+                        amount: UNLOCK_FEE,
+                        currency: 'NGN',
+                        email: paymentData.email,
+                        name: name,
+                        phone: phone,
+                        status: 'successful',
+                        payment_provider: 'flutterwave',
+                        narration: 'House unlock/application fee for ' + house.address
+                    }]);
+
+                    showToast('Payment successful! Admin will review your application.', 'success');
+
+                    var { data: myApps } = await supabaseClient
+                        .from('applications')
+                        .select('*')
+                        .eq('tenant_email', paymentData.email)
+                        .order('created_at', { ascending: false });
+                    myApplications = myApps || [];
+                } catch (err) {
+                    showToast('Database error: ' + err.message, 'error');
+                    console.error(err);
+                    btn.innerHTML = originalText;
+                    btn.disabled = false;
+                    return;
+                }
+            } else {
+                var allApps = JSON.parse(localStorage.getItem('sassApplications') || '[]');
+                appData.id = 'app-' + Date.now();
+                appData.created_at = new Date().toISOString();
+                allApps.push(appData);
+                localStorage.setItem('sassApplications', JSON.stringify(allApps));
+                myApplications = allApps.filter(function(a) { return a.tenant_email === paymentData.email; });
+                showToast('Application submitted! (Demo mode)', 'success');
+            }
+
+            closeModal('tenantUnlockModal');
+            btn.innerHTML = originalText;
+            btn.disabled = false;
+            currentUnlockHouseId = null;
+
+            renderHouses();
+            renderFeaturedHouses();
+        }
+
+        // ==================== MY APPLICATIONS RENDER ====================
+        function renderMyApplications() {
+            var container = document.getElementById('myApplicationsList');
+
+            if (myApplications.length === 0) {
+                container.innerHTML = '<div class="no-houses"><i class="fas fa-file-alt"></i><h3>No Applications Found</h3><p>You have not applied for any houses with this email.</p></div>';
+                return;
+            }
+
+            container.innerHTML = myApplications.map(function(app) {
+                var statusClass = app.status === 'approved' ? 'status-approved' : app.status === 'rejected' ? 'status-rejected' : 'status-pending';
+                var statusIcon = app.status === 'approved' ? 'check-circle' : app.status === 'rejected' ? 'times-circle' : 'clock';
+                var detailsHtml = '';
+
+                if (app.status === 'approved') {
+                    var cleanPhone = (app.landlord_phone || '').replace(/[^0-9+]/g, '');
+                    detailsHtml = `
+                        <div style="background: #f0fff4; border: 1px solid #2ec27e; border-radius: 10px; padding: 15px; margin-top: 15px;">
+                            <p style="color: #155724; margin-bottom: 8px;"><i class="fas fa-map-marker-alt"></i> <strong>Full Address:</strong> ${escapeHtml(app.house_address)}</p>
+                            <p style="color: #155724; margin-bottom: 8px;"><i class="fas fa-phone"></i> <strong>Landlord Phone:</strong> ${escapeHtml(app.landlord_phone)}</p>
+                            <p style="color: #155724;"><i class="fas fa-user"></i> <strong>Landlord:</strong> ${escapeHtml(app.landlord_name)}</p>
+                            <div style="display: flex; gap: 10px; margin-top: 10px;">
+                                <a href="tel:${cleanPhone}" class="btn btn-success" style="flex: 1; padding: 10px;"><i class="fas fa-phone"></i> Call</a>
+                                <a href="https://wa.me/${cleanPhone}" target="_blank" class="btn btn-primary" style="flex: 1; padding: 10px; background: #25d366; color: white;"><i class="fab fa-whatsapp"></i> WhatsApp</a>
+                            </div>
+                        </div>`;
+                } else if (app.status === 'pending') {
+                    detailsHtml = `
+                        <div style="background: #fffbeb; border: 1px solid #f59e0b; border-radius: 10px; padding: 15px; margin-top: 15px; color: #92400e;">
+                            <i class="fas fa-clock"></i> Your application is under review. You will see the full address and contact details once the admin approves your application.
+                        </div>`;
+                } else {
+                    detailsHtml = `
+                        <div style="background: #fef2f2; border: 1px solid #e01b24; border-radius: 10px; padding: 15px; margin-top: 15px; color: #991b1b;">
+                            <i class="fas fa-times-circle"></i> Your application was not approved. You may apply for another house.
+                        </div>`;
+                }
+
+                return `
+                    <div class="app-card">
+                        <h3><i class="fas fa-home"></i> ${escapeHtml(app.house_address)}</h3>
+                        <span class="status-badge ${statusClass}"><i class="fas fa-${statusIcon}"></i> ${app.status.toUpperCase()}</span>
+                        <p style="color: #666; margin-top: 10px;"><i class="fas fa-calendar"></i> Applied: ${app.created_at ? new Date(app.created_at).toLocaleDateString() : 'Recently'}</p>
+                        <p style="color: #666;"><i class="fas fa-user"></i> ${escapeHtml(app.tenant_name)} | <i class="fas fa-phone"></i> ${escapeHtml(app.tenant_phone)}</p>
+                        ${detailsHtml}
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ==================== ADMIN PANEL ====================
+        async function renderAdmin() {
+            showLoading('Loading admin data...');
+            await loadPendingHouses();
+            await loadApprovedHouses();
+            await loadAllApplications();
+            hideLoading();
+
+            document.getElementById('pendingCount').textContent = pendingHouses.length;
+            document.getElementById('approvedCount').textContent = houses.filter(function(h) { return h.status === 'approved'; }).length;
+            document.getElementById('rentedCount').textContent = houses.filter(function(h) { return h.status === 'rented'; }).length;
+
+            var totalListings = pendingHouses.length + houses.filter(function(h) { return h.status === 'approved'; }).length;
+            var totalRevenue = (totalListings * LISTING_FEE) + (applications.filter(function(a) { return a.status !== 'rejected'; }).length * UNLOCK_FEE);
+            document.getElementById('revenueCount').textContent = '₦' + totalRevenue.toLocaleString();
+
+            renderPendingList();
+            renderApprovedList();
+            renderRentedList();
+            renderApplicationsList();
+        }
+
+        function switchAdminTab(tabName, btn) {
+            document.querySelectorAll('.admin-tab').forEach(function(t) { t.classList.remove('active'); });
+            btn.classList.add('active');
+            document.querySelectorAll('.admin-section').forEach(function(s) { s.classList.remove('active'); });
+            document.getElementById('admin-' + tabName).classList.add('active');
+        }
+
+        function renderPendingList() {
+            var container = document.getElementById('pendingList');
+            if (pendingHouses.length === 0) {
+                container.innerHTML = '<div class="no-houses"><i class="fas fa-check-circle" style="color: #2ec27e;"></i><h3>No Pending Listings</h3><p>All caught up!</p></div>';
+                return;
+            }
+
+            container.innerHTML = pendingHouses.map(function(house, index) {
+                var imagesGrid = (house.images || []).map(function(img) {
+                    return `<img src="${img}" style="width: 100%; height: 80px; object-fit: cover; border-radius: 8px; cursor: pointer;" onclick="window.open('${img}')">`;
+                }).join('');
+
+                var houseId = house.id || index;
+
+                return `
+                    <div class="pending-house">
+                        <img src="${house.images && house.images[0] ? house.images[0] : 'https://via.placeholder.com/100?text=No+Image'}" alt="House">
+                        <div class="info">
+                            <h4>${escapeHtml(house.address)}</h4>
+                            <p><i class="fas fa-user"></i> ${escapeHtml(house.owner_name)}</p>
+                            <p><i class="fas fa-phone"></i> ${escapeHtml(house.owner_phone)}</p>
+                            <p><i class="fas fa-map-marker-alt"></i> ${escapeHtml(house.owner_location)}</p>
+                            <p><i class="fas fa-money-bill"></i> ₦${(house.price || 0).toLocaleString()}/year</p>
+                            <p><i class="fas fa-envelope"></i> ${escapeHtml(house.payer_email || 'N/A')}</p>
+                            <p><i class="fas fa-receipt"></i> Ref: ${escapeHtml(house.payment_ref || 'N/A')}</p>
+                            <span class="badge badge-pending">Pending Approval</span>
+                        </div>
+                        <div class="actions">
+                            <button type="button" class="btn btn-success" onclick="approveHouse('${houseId}')"><i class="fas fa-check"></i> Approve</button>
+                            <button type="button" class="btn btn-danger" onclick="rejectHouse('${houseId}')"><i class="fas fa-times"></i> Reject</button>
+                        </div>
+                    </div>
+                    <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin: -10px 0 20px 0;">${imagesGrid}</div>
+                `;
+            }).join('');
+        }
+
+        function renderApprovedList() {
+            var container = document.getElementById('approvedList');
+            var approved = houses.filter(function(h) { return h.status === 'approved'; });
+
+            if (approved.length === 0) {
+                container.innerHTML = '<div class="no-houses"><i class="fas fa-home"></i><h3>No Approved Houses</h3><p>All houses have been rented or none exist yet.</p></div>';
+                return;
+            }
+
+            container.innerHTML = approved.map(function(house) {
+                return `
+                    <div class="pending-house">
+                        <img src="${house.images && house.images[0] ? house.images[0] : 'https://via.placeholder.com/100?text=No+Image'}" alt="House">
+                        <div class="info">
+                            <h4>${escapeHtml(house.address)}</h4>
+                            <p><i class="fas fa-user"></i> ${escapeHtml(house.owner_name)}</p>
+                            <p><i class="fas fa-money-bill"></i> ₦${(house.price || 0).toLocaleString()}/year</p>
+                            <p><i class="fas fa-calendar"></i> ${house.approved_at ? new Date(house.approved_at).toLocaleDateString() : 'Recently'}</p>
+                            <span class="badge badge-approved">Available</span>
+                        </div>
+                        <div class="actions">
+                            <button type="button" class="btn btn-danger" onclick="removeHouse('${house.id}')"><i class="fas fa-trash"></i> Remove</button>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderRentedList() {
+            var container = document.getElementById('rentedList');
+            var rented = houses.filter(function(h) { return h.status === 'rented'; });
+
+            if (rented.length === 0) {
+                container.innerHTML = '<div class="no-houses"><i class="fas fa-home"></i><h3>No Rented Houses</h3><p>No houses have been rented yet.</p></div>';
+                return;
+            }
+
+            container.innerHTML = rented.map(function(house) {
+                return `
+                    <div class="pending-house">
+                        <img src="${house.images && house.images[0] ? house.images[0] : 'https://via.placeholder.com/100?text=No+Image'}" alt="House">
+                        <div class="info">
+                            <h4>${escapeHtml(house.address)}</h4>
+                            <p><i class="fas fa-user"></i> Landlord: ${escapeHtml(house.owner_name)}</p>
+                            <p><i class="fas fa-user-check"></i> Tenant: ${escapeHtml(house.rented_to || 'N/A')}</p>
+                            <p><i class="fas fa-phone"></i> Tenant: ${escapeHtml(house.tenant_phone || 'N/A')}</p>
+                            <p><i class="fas fa-money-bill"></i> ₦${(house.price || 0).toLocaleString()}/year</p>
+                            <span class="badge badge-rented">Rented</span>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function renderApplicationsList() {
+            var container = document.getElementById('applicationsList');
+
+            if (applications.length === 0) {
+                container.innerHTML = '<div class="no-houses"><i class="fas fa-file-alt"></i><h3>No Applications</h3><p>No tenant applications yet.</p></div>';
+                return;
+            }
+
+            container.innerHTML = applications.map(function(app) {
+                var approveBtn = app.status === 'pending' 
+                    ? `<button type="button" class="btn btn-success" style="margin-top: 10px;" onclick="approveApplication('${app.id}')"><i class="fas fa-check"></i> Approve Tenant</button>` 
+                    : '';
+                var rejectBtn = app.status === 'pending'
+                    ? `<button type="button" class="btn btn-danger" style="margin-top: 10px; margin-left: 10px;" onclick="rejectApplication('${app.id}')"><i class="fas fa-times"></i> Reject</button>`
+                    : '';
+
+                return `
+                    <div class="applications-list">
+                        <h4><i class="fas fa-home"></i> ${escapeHtml(app.house_address)}</h4>
+                        <p><i class="fas fa-user"></i> <strong>Tenant:</strong> ${escapeHtml(app.tenant_name)}</p>
+                        <p><i class="fas fa-phone"></i> <strong>Phone:</strong> ${escapeHtml(app.tenant_phone)}</p>
+                        ${app.tenant_email ? `<p><i class="fas fa-envelope"></i> <strong>Email:</strong> ${escapeHtml(app.tenant_email)}</p>` : ''}
+                        <p><i class="fas fa-user-tie"></i> <strong>Landlord:</strong> ${escapeHtml(app.landlord_name)}</p>
+                        <p><i class="fas fa-calendar"></i> <strong>Applied:</strong> ${app.created_at ? new Date(app.created_at).toLocaleDateString() : 'Recently'}</p>
+                        <p><i class="fas fa-tag"></i> <strong>Status:</strong> <span class="badge badge-${app.status}">${app.status.toUpperCase()}</span></p>
+                        ${app.message ? `<p><i class="fas fa-comment"></i> <strong>Message:</strong> ${escapeHtml(app.message)}</p>` : ''}
+                        <div>${approveBtn}${rejectBtn}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        async function approveHouse(id) {
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    var { data, error } = await supabaseClient.rpc('approve_house', { pending_id: id });
+                    if (error) throw error;
+                    if (data && data.success === false) {
+                        showToast(data.message || 'Approval failed', 'error');
+                        return;
+                    }
+                    showToast('House approved and is now live!', 'success');
+                } catch (err) {
+                    showToast('Error: ' + err.message, 'error');
+                    return;
+                }
+            } else {
+                var pending = JSON.parse(localStorage.getItem('sassPending') || '[]');
+                var idx = pending.findIndex(function(h) { return h.id === id; });
+                if (idx > -1) {
+                    var house = pending[idx];
+                    house.status = 'approved';
+                    house.approved_at = new Date().toISOString();
+                    var existing = JSON.parse(localStorage.getItem('sassHouses') || '[]');
+                    existing.push(house);
+                    localStorage.setItem('sassHouses', JSON.stringify(existing));
+                    pending.splice(idx, 1);
+                    localStorage.setItem('sassPending', JSON.stringify(pending));
+                }
+                showToast('House approved! (Demo mode)', 'success');
+            }
+            renderAdmin();
+        }
+
+        async function rejectHouse(id) {
+            if (!confirm('Are you sure you want to reject this listing?')) return;
+
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    var { data, error } = await supabaseClient.rpc('reject_house', { pending_id: id });
+                    if (error) throw error;
+                    showToast('Listing rejected.', 'info');
+                } catch (err) {
+                    showToast('Error: ' + err.message, 'error');
+                    return;
+                }
+            } else {
+                var pending = JSON.parse(localStorage.getItem('sassPending') || '[]');
+                var idx = pending.findIndex(function(h) { return h.id === id; });
+                if (idx > -1) {
+                    pending.splice(idx, 1);
+                    localStorage.setItem('sassPending', JSON.stringify(pending));
+                }
+                showToast('Listing rejected. (Demo mode)', 'info');
+            }
+            renderAdmin();
+        }
+
+        async function removeHouse(houseId) {
+            if (!confirm('Are you sure you want to remove this house?')) return;
+
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    var { error } = await supabaseClient.from('houses').delete().eq('id', houseId);
+                    if (error) throw error;
+                    showToast('House removed.', 'info');
+                } catch (err) {
+                    showToast('Error: ' + err.message, 'error');
+                    return;
+                }
+            } else {
+                var existing = JSON.parse(localStorage.getItem('sassHouses') || '[]');
+                var idx = existing.findIndex(function(h) { return h.id === houseId; });
+                if (idx > -1) {
+                    existing.splice(idx, 1);
+                    localStorage.setItem('sassHouses', JSON.stringify(existing));
+                }
+                showToast('House removed. (Demo mode)', 'info');
+            }
+            renderAdmin();
+        }
+
+        async function approveApplication(appId) {
+            var app = applications.find(function(a) { return a.id === appId; });
+            if (!app) return;
+
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    var { data, error } = await supabaseClient.rpc('apply_for_house', {
+                        p_house_id: app.house_id,
+                        p_tenant_name: app.tenant_name,
+                        p_tenant_phone: app.tenant_phone,
+                        p_tenant_email: app.tenant_email,
+                        p_tenant_message: app.tenant_message || ''
+                    });
+
+                    if (error) throw error;
+                    if (data && data.success === false) {
+                        showToast(data.message || 'Approval failed', 'error');
+                        return;
+                    }
+
+                    showToast('Tenant approved! House marked as rented.', 'success');
+                } catch (err) {
+                    showToast('Error: ' + err.message, 'error');
+                    return;
+                }
+            } else {
+                var existing = JSON.parse(localStorage.getItem('sassHouses') || '[]');
+                var house = existing.find(function(h) { return h.id === app.house_id; });
+                if (house) {
+                    house.status = 'rented';
+                    house.rented_to = app.tenant_name;
+                    house.tenant_phone = app.tenant_phone;
+                    house.tenant_email = app.tenant_email;
+                    house.tenant_message = app.tenant_message;
+                    localStorage.setItem('sassHouses', JSON.stringify(existing));
+                }
+                var allApps = JSON.parse(localStorage.getItem('sassApplications') || '[]');
+                var aIdx = allApps.findIndex(function(a) { return a.id === appId; });
+                if (aIdx > -1) {
+                    allApps[aIdx].status = 'approved';
+                    localStorage.setItem('sassApplications', JSON.stringify(allApps));
+                }
+                showToast('Application approved! (Demo mode)', 'success');
+            }
+            renderAdmin();
+        }
+
+        async function rejectApplication(appId) {
+            if (!confirm('Are you sure you want to reject this application?')) return;
+
+            if (isSupabaseConnected && supabaseClient) {
+                try {
+                    var { error } = await supabaseClient
+                        .from('applications')
+                        .update({ status: 'rejected' })
+                        .eq('id', appId);
+
+                    if (error) throw error;
+                    showToast('Application rejected.', 'info');
+                } catch (err) {
+                    showToast('Error: ' + err.message, 'error');
+                    return;
+                }
+            } else {
+                var allApps = JSON.parse(localStorage.getItem('sassApplications') || '[]');
+                var idx = allApps.findIndex(function(a) { return a.id === appId; });
+                if (idx > -1) {
+                    allApps[idx].status = 'rejected';
+                    localStorage.setItem('sassApplications', JSON.stringify(allApps));
+                }
+                showToast('Application rejected. (Demo mode)', 'info');
+            }
+            renderAdmin();
+        }
+
+        // ==================== MODAL UTILS ====================
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.remove('active');
+        }
+
+        document.querySelectorAll('.modal-overlay').forEach(function(overlay) {
+            overlay.addEventListener('click', function(e) {
+                if (e.target === this) this.classList.remove('active');
+            });
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                document.querySelectorAll('.modal-overlay').forEach(function(m) { m.classList.remove('active'); });
+            }
+        });
+
+        // ==================== INIT ====================
+        window.onload = async function() {
+            if (currentUserEmail) {
+                document.getElementById('myAppsEmail').value = currentUserEmail;
+            }
+            await renderHouses();
+            await renderFeaturedHouses();
+
+            if (!isSupabaseConnected) {
+                showToast('Running in demo mode. Connect Supabase to enable database features.', 'info');
+            }
+        };
+    </script>
+</body>
+</html>
